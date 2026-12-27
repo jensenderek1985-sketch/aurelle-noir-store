@@ -3,6 +3,9 @@ import { getPayPalAccessToken, json, paypalBaseUrl } from './paypal-utils.mjs'
 export default async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' })
   try {
+    if (process.env.STORE_CHECKOUT_ENABLED !== 'true' || process.env.STORE_SHIPPING_CONFIGURED !== 'true' || process.env.STORE_TAX_CONFIGURED !== 'true') {
+      return json(503, { error: 'Payment capture is paused until shipping, taxes and fulfillment are configured.' })
+    }
     const { orderId } = JSON.parse(event.body || '{}')
     if (typeof orderId !== 'string' || !/^[A-Z0-9-]{8,80}$/i.test(orderId)) return json(400, { error: 'Invalid PayPal order reference.' })
     const accessToken = await getPayPalAccessToken()
