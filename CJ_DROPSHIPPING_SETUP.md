@@ -27,9 +27,9 @@ Add these in the AURELLE NOIR Cloudflare Pages project's environment-variable se
 
 A protected Cloudflare Pages Function is available at `/api/cj-product-search`.
 
-POST JSON:
+POST JSON (choose `CA` or `US`):
 ```json
-{ "keyword": "facial cleanser", "page": 1, "size": 20 }
+{ "keyword": "facial cleanser", "destinationCountry": "CA", "page": 1, "size": 20 }
 ```
 
 Header:
@@ -37,7 +37,7 @@ Header:
 x-store-admin-token: <STORE_ADMIN_TOKEN>
 ```
 
-The function authenticates server-side, searches CJ's Product List V2, requests Canadian warehouse availability and verified inventory, and returns candidate product metadata. The access token and API key are never returned to the browser. Results are not published automatically.
+The function authenticates server-side, searches CJ's Product List V2 for the selected Canada (`CA`) or United States (`US`) destination, requests verified warehouse inventory, and returns candidate product metadata. The access token and API key are never returned to the browser. Results are not published automatically.
 
 ## Product approval checklist
 
