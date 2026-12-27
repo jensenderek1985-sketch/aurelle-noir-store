@@ -50,7 +50,7 @@ function App() {
     const orderId = params.get('token')
     if (params.get('paypal') === 'return' && orderId) {
       setCheckoutStatus('Confirming your payment…')
-      fetch('/.netlify/functions/capture-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) })
+      fetch('/api/capture-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) })
         .then(async (r) => { const data = await r.json(); if (!r.ok) throw new Error(data.error || 'Payment confirmation failed'); return data })
         .then(() => { setCart([]); setCheckoutStatus('Payment confirmed. Thank you for shopping AURELLE NOIR.') })
         .catch((e) => setCheckoutStatus(e.message))
@@ -82,7 +82,7 @@ function App() {
     if (!cart.length || checkoutBusy) return
     setCheckoutBusy(true); setCheckoutStatus('Connecting to PayPal…')
     try {
-      const response = await fetch('/.netlify/functions/create-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(({ id, quantity }) => ({ id, quantity })) }) })
+      const response = await fetch('/api/create-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(({ id, quantity }) => ({ id, quantity })) }) })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Checkout could not start')
       if (!data.approvalUrl) throw new Error('PayPal did not return a checkout link')
