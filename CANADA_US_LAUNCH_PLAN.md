@@ -2,24 +2,27 @@
 
 ## Confirmed business choices
 - Initial customer markets: Canada and the United States.
+- Business location supplied by the owner: British Columbia, Canada.
+- Operating model supplied by the owner: online-only from home, with no shop or established commercial business premises.
+- Expected first-12-month sales supplied by the owner: not more than CAD $10,000.
 - Tax registration status supplied by the owner: not currently registered.
 - Store platform: React + Vite on Cloudflare Pages.
 - Payment provider integration: PayPal, currently intended for sandbox testing first.
 - Supplier integration: CJdropshipping API candidate search; products are not yet approved for sale.
 
 ## Tax launch hold
-**Do not set `STORE_TAX_CONFIGURED=true` and do not enable live checkout based only on the owner's current "not registered" status.**
+**Do not set `STORE_TAX_CONFIGURED=true` and do not enable live checkout based only on the owner's current "not registered" status or sales estimate.**
 
-Not being registered does not, by itself, establish that no sales tax, GST/HST, PST, state sales tax, collection, filing, or remittance obligation applies. Obligations depend on the business structure, location, sales volume, customer locations, product types, marketplace / facilitator rules, and applicable federal, provincial, state and local rules.
+The owner's answers suggest the BC PST small-seller exemption may be worth assessing, but eligibility depends on meeting every statutory condition, not just operating from home and expecting sales below CAD $10,000. The GST/HST small-supplier threshold is separate and its tests and timing must also be assessed. Not being registered does not, by itself, establish that no sales tax, GST/HST, PST, state sales tax, collection, filing, or remittance obligation applies.
 
 Before taking orders:
-1. Confirm the legal business location and where inventory is stored or shipped from.
-2. Have a Canadian tax professional assess GST/HST and any provincial sales tax obligations, including BC rules if applicable.
+1. Confirm the legal business structure, exact business location, and where inventory is stored or shipped from.
+2. Have a Canadian tax professional or BC tax authority guidance confirm BC PST small-seller eligibility and GST/HST status, including the applicable revenue tests and timing.
 3. Have a US sales-tax professional assess state-by-state economic / physical nexus, registration and collection obligations for the planned sales model.
 4. Record the resulting jurisdictions, effective dates, registration numbers (if any), filing cadence and the tax calculation method.
 5. Configure checkout tax calculation only after those determinations are documented and tested.
 
-Do not add a generic flat tax rate or claim that tax is included / not applicable without professional confirmation.
+Do not add a generic flat tax rate or claim that tax is included / not applicable without confirmation.
 
 ## Shipping market setup
 Enable destination eligibility for:
@@ -54,4 +57,4 @@ Keep `VITE_CHECKOUT_ENABLED` false until sandbox checkout has passed. Keep PayPa
 Before live payments, implement and test server-side order records, authoritative server-side prices, shipping and tax totals, verified PayPal capture, duplicate-capture protection, order-to-CJ fulfillment handling, failure recovery, refunds and customer notifications. A successful PayPal capture alone does not submit a CJ fulfillment order.
 
 ## Current status
-This file records the owner's selected markets and tax-registration answer. It does not configure Cloudflare shipping rates, register the business for tax, configure tax calculation, verify suppliers, or make checkout live.
+This file records the owner's selected markets, British Columbia home-based online operating model, expected first-year sales estimate, and tax-registration answer. The possible BC PST small-seller exemption and GST/HST small-supplier status still require confirmation against all applicable rules. This file does not configure Cloudflare shipping rates, register the business for tax, configure tax calculation, verify suppliers, or make checkout live.
