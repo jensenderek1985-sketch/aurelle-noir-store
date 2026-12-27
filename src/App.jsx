@@ -36,6 +36,7 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [checkoutStatus, setCheckoutStatus] = useState('')
   const [checkoutBusy, setCheckoutBusy] = useState(false)
+  const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED === 'true'
 
   useEffect(() => {
     try {
@@ -91,7 +92,7 @@ function App() {
 
   return (
     <div className="store">
-      <div className="announcement">A little ritual. A lasting feeling. <span>Complimentary shipping on orders over $100 CAD</span></div>
+      <div className="announcement">A little ritual. A lasting feeling. <span>Thoughtful beauty and self-care essentials</span></div>
       <header className="header">
         <button className="icon-button menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu"/></button>
         <nav className="nav nav-left" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#story">Our philosophy</a><a href="#ritual">The ritual</a></nav>
@@ -139,13 +140,13 @@ function App() {
         <section className="promise"><p className="eyebrow">The AURELLE NOIR promise</p><div className="promise-grid"><div><span>01</span><h3>Thoughtful selection</h3><p>A focused edit of beauty and self-care essentials.</p></div><div><span>02</span><h3>Clear, considered care</h3><p>Useful product details, straightforward pricing and no inflated promises.</p></div><div><span>03</span><h3>Support that listens</h3><p>Questions about an order? Our team is here to help.</p></div></div></section>
       </main>
 
-      <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="#"><span>AURELLE</span><small>NOIR</small></a><p>Beauty for the moments that are yours.</p><a href="mailto:hello@aurellenoir.com">Contact us</a></div><div className="footer-bottom"><span>© 2026 AURELLE NOIR</span><div><a href="#shipping">Shipping & returns</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div><span>Prices in CAD</span></div><p className="disclaimer">Product descriptions are for general information only. Always review ingredients and directions before use. Individual results vary.</p></footer>
+      <footer className="footer" id="contact"><div className="footer-top"><a className="brand footer-brand" href="#"><span>AURELLE</span><small>NOIR</small></a><p>Beauty for the moments that are yours.</p><span>Customer support details coming soon</span></div><div className="footer-bottom"><span>© 2026 AURELLE NOIR</span><span>Shipping, returns and privacy information will be published before orders open.</span><span>Prices in CAD</span></div><p className="disclaimer">Sample product range and indicative prices for store preview. Supplier details, final product specifications, shipping rates, taxes and policies must be confirmed before launch. Product descriptions are for general information only. Always review ingredients and directions before use.</p></footer>
 
       {(cartOpen || menuOpen || selected) && <button className="backdrop" onClick={() => { setCartOpen(false); setMenuOpen(false); setSelected(null) }} aria-label="Close overlay"/>}
       <aside className={'cart-drawer ' + (cartOpen ? 'open' : '')} aria-hidden={!cartOpen}>
         <div className="drawer-header"><h2>Your bag <span>({count})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><Icon name="close"/></button></div>
         <div className="cart-items">{cart.length === 0 ? <p className="empty-bag">Your bag is waiting for a little something.</p> : cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt=""/><div><p>{item.category}</p><h3>{item.name}</h3><div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label="Decrease quantity">−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(item.price * item.quantity)}</strong></div>)}</div>
-        {cart.length > 0 && <div className="cart-footer"><div><span>Subtotal</span><strong>{money(total)}</strong></div><p>Shipping and applicable taxes are calculated at checkout. Orders are charged in CAD.</p>{checkoutStatus && <p role="status">{checkoutStatus}</p>}<button className="checkout" onClick={checkout} disabled={checkoutBusy}>{checkoutBusy ? 'Connecting…' : 'Continue with PayPal'}</button><small>Secure checkout · PayPal</small></div>}
+        {cart.length > 0 && <div className="cart-footer"><div><span>Subtotal</span><strong>{money(total)}</strong></div><p>Checkout is paused while supplier fulfillment, shipping rates, tax settings and store policies are finalized. No orders are being accepted yet.</p>{checkoutStatus && <p role="status">{checkoutStatus}</p>}<button className="checkout" onClick={checkout} disabled={!checkoutEnabled || checkoutBusy}>{checkoutBusy ? 'Connecting…' : 'Checkout opening soon'}</button><small>PayPal checkout will be enabled after launch checks.</small></div>}
       </aside>
       <aside className={'mobile-menu ' + (menuOpen ? 'open' : '')}><div className="drawer-header"><a className="brand" href="#"><span>AURELLE</span><small>NOIR</small></a><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close"/></button></div><nav><a href="#shop" onClick={() => setMenuOpen(false)}>Shop all</a><a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a><a href="#ritual" onClick={() => setMenuOpen(false)}>The ritual</a></nav></aside>
       {selected && <div className="product-modal" role="dialog" aria-modal="true" aria-label={selected.name}><button className="modal-close icon-button" onClick={() => setSelected(null)} aria-label="Close product"><Icon name="close"/></button><img src={selected.image} alt={selected.name}/><div className="modal-copy"><p className="eyebrow dark">{selected.category} · {selected.size}</p><h2>{selected.name}</h2><strong>{money(selected.price)}</strong><p>{selected.description}</p><button className="checkout" onClick={() => addToCart(selected)}>Add to bag</button></div></div>}
