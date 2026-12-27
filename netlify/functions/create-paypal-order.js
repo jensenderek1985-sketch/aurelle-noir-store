@@ -57,7 +57,7 @@ export const handler = async (event) => {
       unit_amount: { currency_code: 'CAD', value: products[id].price.toFixed(2) },
     }))
     const total = [...quantities.entries()].reduce((sum, [id, quantity]) => sum + products[id].price * quantity, 0)
-    const origin = process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://aurelle-noir-store.netlify.app'
+    const origin = process.env.URL || process.env.DEPLOY_PRIME_URL || 'http://localhost:8888'
     const accessToken = await getAccessToken()
     const response = await fetch(paypalBase() + '/v2/checkout/orders', {
       method: 'POST',
@@ -80,7 +80,7 @@ export const handler = async (event) => {
         application_context: {
           brand_name: 'AURELLE NOIR',
           user_action: 'PAY_NOW',
-          return_url: origin + '/?paypal=return&token={token}',
+          return_url: origin + '/?paypal=return',
           cancel_url: origin + '/?paypal=cancel',
         },
       }),
