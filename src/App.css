@@ -116,7 +116,8 @@ footer p:last-child { justify-self: end; }
   .search-panel { padding: 14px 18px; gap: 10px; }
   .search-panel label { display: none; }
   .header { grid-template-columns: 1fr auto 1fr; height: 70px; padding: 0 18px; }
-  .nav-left, .nav-right .text-button, .nav-right .icon-button { display: none; }
+  .nav-left, .nav-right .text-button { display: none; }
+  .nav-right .icon-button { display: inline-flex; }
   .menu-button { display: inline-flex; }
   .nav-right { gap: 0; }
   .brand span { font-size: 24px; }
