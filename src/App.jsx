@@ -1,38 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
-const formatPrice = (amount) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 }).format(amount)
+const money = (value) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(value)
 
 const products = [
-  {
-    id: 1,
-    name: 'Noir Silk Gown',
-    category: 'Evening',
-    price: 890,
-    image: '/images/gown.svg',
-  },
-  {
-    id: 2,
-    name: 'Sculpted Wool Coat',
-    category: 'Outerwear',
-    price: 1240,
-    image: '/images/coat.svg',
-  },
-  {
-    id: 3,
-    name: 'Pearl Column Dress',
-    category: 'Signature',
-    price: 760,
-    image: '/images/dress.svg',
-  },
-  {
-    id: 4,
-    name: 'Midnight Tailleur',
-    category: 'Ready to Wear',
-    price: 980,
-    image: '/images/tailleur.svg',
-  },
+  { id: 1, name: 'Velvet Cleansing Balm', category: 'Skincare', price: 34, compareAt: 42, tag: 'Bestseller', image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85', description: 'A rich first-cleanse balm that melts away daily makeup and sunscreen. Massage onto dry skin and rinse with warm water.', size: '100 ml' },
+  { id: 2, name: 'Midnight Renewal Serum', category: 'Skincare', price: 58, tag: 'New', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85', description: 'A lightweight evening serum designed to leave skin feeling soft, hydrated and refreshed.', size: '30 ml' },
+  { id: 3, name: 'Cloud Veil Moisturizer', category: 'Skincare', price: 46, image: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85', description: 'A comforting daily moisturizer with a silky finish. A simple final step for morning or evening routines.', size: '50 ml' },
+  { id: 4, name: 'Satin Glow Body Oil', category: 'Body care', price: 39, tag: 'Bestseller', image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85', description: 'A lightweight body oil that leaves skin with a soft, luminous finish. Smooth over damp skin after bathing.', size: '100 ml' },
+  { id: 5, name: 'Noir Ritual Candle', category: 'Self care', price: 32, image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85', description: 'A warm, understated home fragrance for slow evenings and quiet rituals.', size: '220 g' },
+  { id: 6, name: 'Silk Sleep Set', category: 'Accessories', price: 44, image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85', description: 'A considered bedtime set designed to make your wind-down routine feel a little more special.', size: 'One size' },
 ]
+
+const categories = ['All', 'Skincare', 'Body care', 'Self care', 'Accessories']
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -41,12 +21,9 @@ function Icon({ name, size = 20 }) {
     menu: <><path d="M3 6h18M3 12h18M3 18h18"/></>,
     close: <><path d="m5 5 14 14M19 5 5 19"/></>,
     arrow: <><path d="M5 12h14M14 7l5 5-5 5"/></>,
+    plus: <><path d="M12 5v14M5 12h14"/></>,
   }
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
-    </svg>
-  )
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
 function App() {
@@ -55,221 +32,124 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [category, setCategory] = useState('All')
+  const [selected, setSelected] = useState(null)
   const [checkoutStatus, setCheckoutStatus] = useState('')
   const [checkoutBusy, setCheckoutBusy] = useState(false)
 
   useEffect(() => {
     try {
-      const savedCart = window.localStorage.getItem('aurelle-noir-cart')
-      if (savedCart) setCart(JSON.parse(savedCart))
-    } catch {
-      window.localStorage.removeItem('aurelle-noir-cart')
-    }
+      const saved = localStorage.getItem('aurelle-noir-cart')
+      if (saved) setCart(JSON.parse(saved))
+    } catch { localStorage.removeItem('aurelle-noir-cart') }
   }, [])
-
-  useEffect(() => {
-    window.localStorage.setItem('aurelle-noir-cart', JSON.stringify(cart))
-  }, [cart])
-
-  const filteredProducts = products.filter((product) =>
-    `${product.name} ${product.category}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
-  )
-
+  useEffect(() => { localStorage.setItem('aurelle-noir-cart', JSON.stringify(cart)) }, [cart])
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const orderId = params.get('token')
     if (params.get('paypal') === 'return' && orderId) {
-      setCheckoutStatus('Confirming your PayPal payment…')
+      setCheckoutStatus('Confirming your payment…')
       fetch('/.netlify/functions/capture-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) })
-        .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Payment capture failed'); return data })
-        .then(() => { setCart([]); setCartOpen(false); setCheckoutStatus('Payment successful. Thank you for your order!') })
-        .catch((error) => setCheckoutStatus(error.message || 'We could not confirm the payment. Please contact support.'))
-        .finally(() => { window.history.replaceState({}, '', window.location.pathname) })
+        .then(async (r) => { const data = await r.json(); if (!r.ok) throw new Error(data.error || 'Payment confirmation failed'); return data })
+        .then(() => { setCart([]); setCheckoutStatus('Payment confirmed. Thank you for shopping AURELLE NOIR.') })
+        .catch((e) => setCheckoutStatus(e.message))
+        .finally(() => window.history.replaceState({}, '', window.location.pathname))
     } else if (params.get('paypal') === 'cancel') {
-      setCheckoutStatus('Payment was cancelled. Your bag is still saved.')
+      setCheckoutStatus('Checkout was cancelled. Your bag is still saved.')
       window.history.replaceState({}, '', window.location.pathname)
     }
   }, [])
-
   useEffect(() => {
-    document.body.style.overflow = cartOpen || menuOpen ? 'hidden' : ''
+    document.body.style.overflow = cartOpen || menuOpen || !!selected ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
-  }, [cartOpen, menuOpen])
+  }, [cartOpen, menuOpen, selected])
+
+  const visibleProducts = useMemo(() => products.filter((p) => (category === 'All' || p.category === category) && (p.name + ' ' + p.category).toLowerCase().includes(searchTerm.trim().toLowerCase())), [category, searchTerm])
+  const count = cart.reduce((n, item) => n + item.quantity, 0)
+  const total = cart.reduce((n, item) => n + item.price * item.quantity, 0)
 
   const addToCart = (product) => {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id)
-      return existing
-        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
-        : [...current, { ...product, quantity: 1 }]
+    setCart((items) => {
+      const existing = items.find((item) => item.id === product.id)
+      return existing ? items.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item) : [...items, { ...product, quantity: 1 }]
     })
+    setSelected(null)
+    setCartOpen(true)
   }
-
-  const removeFromCart = (id) => setCart((current) => current.filter((item) => item.id !== id))
-  const changeQuantity = (id, amount) => setCart((current) => current
-    .map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item)
-    .filter((item) => item.quantity > 0))
-  const beginCheckout = async () => {
+  const changeQuantity = (id, amount) => setCart((items) => items.map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item).filter((item) => item.quantity > 0))
+  const checkout = async () => {
     if (!cart.length || checkoutBusy) return
-    setCheckoutBusy(true)
-    setCheckoutStatus('Connecting to PayPal…')
+    setCheckoutBusy(true); setCheckoutStatus('Connecting to PayPal…')
     try {
       const response = await fetch('/.netlify/functions/create-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(({ id, quantity }) => ({ id, quantity })) }) })
       const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Could not start checkout')
-      if (!data.approvalUrl) throw new Error('PayPal did not return an approval link')
+      if (!response.ok) throw new Error(data.error || 'Checkout could not start')
+      if (!data.approvalUrl) throw new Error('PayPal did not return a checkout link')
       window.location.assign(data.approvalUrl)
-    } catch (error) {
-      setCheckoutStatus(error.message || 'Checkout is temporarily unavailable.')
-      setCheckoutBusy(false)
-    }
+    } catch (error) { setCheckoutStatus(error.message || 'Checkout is unavailable right now.'); setCheckoutBusy(false) }
   }
-
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
     <div className="store">
-      <div className="announcement">Complimentary delivery and returns on all orders</div>
-
+      <div className="announcement">A little ritual. A lasting feeling. <span>Complimentary shipping on orders over $100 CAD</span></div>
       <header className="header">
-        <button className="icon-button menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
-        <nav className="nav nav-left" aria-label="Primary">
-          <a href="#new">New Arrivals</a>
-          <a href="#collection">Collections</a>
-          <a href="#maison">The Maison</a>
-        </nav>
-        <a className="brand" href="#" aria-label="Aurelle Noir home">
-          <span>AURELLE</span>
-          <small>NOIR</small>
-        </a>
-        <nav className="nav nav-right" aria-label="Utilities">
-          <button className="text-button">Enquire</button>
-          <button className="icon-button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen}><Icon name="search" /></button>
-          <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Shopping bag with ${cartCount} items`}>
-            <Icon name="bag" />
-            <span>{cartCount}</span>
-          </button>
+        <button className="icon-button menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu"/></button>
+        <nav className="nav nav-left" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#story">Our philosophy</a><a href="#ritual">The ritual</a></nav>
+        <a className="brand" href="#" aria-label="AURELLE NOIR home"><span>AURELLE</span><small>NOIR</small></a>
+        <nav className="nav nav-right" aria-label="Shopping tools">
+          <button className="text-button" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>Explore</button>
+          <button className="icon-button" onClick={() => setSearchOpen((v) => !v)} aria-label="Toggle search"><Icon name="search"/></button>
+          <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={'Shopping bag, ' + count + ' items'}><Icon name="bag"/><span>{count}</span></button>
         </nav>
       </header>
 
-      {searchOpen && <form className="search-panel" onSubmit={(event) => { event.preventDefault(); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }) }}>
-        <label htmlFor="product-search">Search the collection</label>
-        <input id="product-search" autoFocus value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search pieces or categories" />
-        <button type="button" className="icon-button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close" /></button>
+      {searchOpen && <form className="search-panel" onSubmit={(e) => { e.preventDefault(); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }) }}>
+        <label htmlFor="search-products">Find your ritual</label><input id="search-products" autoFocus value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search skincare, body care…" />
+        <button className="icon-button" type="button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close"/></button>
       </form>}
-      {checkoutStatus && cart.length === 0 && <div className="checkout-alert" role="status">{checkoutStatus}</div>}
+      {checkoutStatus && !cartOpen && <div className="checkout-alert" role="status">{checkoutStatus}</div>}
+
       <main>
-        <section className="hero-section" id="new">
-          <img
-            className="hero-image"
-            src="/images/hero.svg"
-            alt="Model wearing an elegant black evening gown"
-          />
-          <div className="hero-overlay" />
-          <div className="hero-copy">
-            <p className="eyebrow">The Winter Edition · 2026</p>
-            <h1>After<br />Dark</h1>
-            <a className="hero-link" href="#collection">Discover the collection <Icon name="arrow" /></a>
-          </div>
-          <div className="hero-index"><span>01</span><i /><span>04</span></div>
+        <section className="hero-section">
+          <img className="hero-image" src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=2200&q=90" alt="Minimal luxury skincare bottles arranged in warm natural light"/>
+          <div className="hero-overlay"/>
+          <div className="hero-copy"><p className="eyebrow">The art of everyday care</p><h1>Beauty,<br/>in your<br/><em>own</em> time.</h1><p className="hero-subtitle">Thoughtful essentials for the moments<br/>that belong entirely to you.</p><a className="hero-link" href="#shop">Discover the collection <Icon name="arrow"/></a></div>
+          <div className="hero-note">AURELLE NOIR · EST. 2026</div>
         </section>
 
-        <section className="collection" id="collection">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow dark">The Selection</p>
-              <h2>New Icons</h2>
-            </div>
-            <a href="#collection">View all <Icon name="arrow" /></a>
-          </div>
+        <section className="intro-strip" id="story"><p>LESS, BUT BETTER.</p><h2>Make space for<br/><i>yourself.</i></h2><span>Considered beauty and self-care essentials, chosen to bring a little intention to the everyday.</span></section>
 
+        <section className="collection" id="shop">
+          <div className="section-heading"><div><p className="eyebrow dark">The edit</p><h2>Everyday indulgence</h2></div><span className="product-count">{visibleProducts.length} pieces</span></div>
+          <div className="category-row">{categories.map((item) => <button key={item} className={category === item ? 'category active' : 'category'} onClick={() => setCategory(item)}>{item}</button>)}</div>
           <div className="product-grid">
-            {filteredProducts.map((product, index) => (
-              <article className="product-card" key={product.id}>
-                <div className="product-image-wrap">
-                  <img src={product.image} alt={product.name} />
-                  {index === 0 && <span className="product-tag">Exclusive</span>}
-                  <button className="quick-add" onClick={() => addToCart(product)}>Add to bag</button>
-                </div>
-                <div className="product-meta">
-                  <div>
-                    <p>{product.category}</p>
-                    <h3>{product.name}</h3>
-                  </div>
-                  <span>{formatPrice(product.price)}</span>
-                </div>
-              </article>
-            ))}
-            {filteredProducts.length === 0 && <p className="no-results">No pieces match that search. Try another name or category.</p>}
+            {visibleProducts.map((product) => <article className="product-card" key={product.id}>
+              <button className="product-image-wrap" onClick={() => setSelected(product)} aria-label={'View ' + product.name}>
+                <img src={product.image} alt={product.name} loading="lazy"/>{product.tag && <span className="product-tag">{product.tag}</span>}<span className="quick-view">Quick view <Icon name="plus" size={15}/></span>
+              </button>
+              <div className="product-meta"><div><p>{product.category}</p><h3>{product.name}</h3><small>{product.size}</small></div><strong>{money(product.price)}</strong></div>
+              <button className="add-inline" onClick={() => addToCart(product)}>Add to bag <Icon name="arrow" size={15}/></button>
+            </article>)}
+            {visibleProducts.length === 0 && <p className="no-results">No pieces found. Try a different search.</p>}
           </div>
         </section>
 
-        <section className="maison" id="maison">
-          <div className="maison-image">
-            <img src="/images/atelier.svg" alt="Aurelle Noir atelier" />
-          </div>
-          <div className="maison-copy">
-            <p className="eyebrow dark">The Maison</p>
-            <h2>Designed with intention.<br />Made with reverence.</h2>
-            <p>Every Aurelle piece begins in our atelier, where form, fabric and feeling become one. Crafted in limited numbers, for a lifetime of moments.</p>
-            <a href="#maison">Our story <Icon name="arrow" /></a>
-          </div>
-        </section>
+        <section className="ritual" id="ritual"><div className="ritual-photo"><img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1200&q=85" alt="Body oil and self-care essentials"/></div><div className="ritual-copy"><p className="eyebrow dark">A softer kind of luxury</p><h2>Small rituals.<br/><i>Beautifully</i> yours.</h2><p>There is no perfect routine. Just the little things that help you feel more like yourself. Start with one product, take your time, and make the moment your own.</p><a href="#shop">Find your essentials <Icon name="arrow"/></a></div></section>
+
+        <section className="promise"><p className="eyebrow">The AURELLE NOIR promise</p><div className="promise-grid"><div><span>01</span><h3>Thoughtful selection</h3><p>A focused edit of beauty and self-care essentials.</p></div><div><span>02</span><h3>Clear, considered care</h3><p>Useful product details, straightforward pricing and no inflated promises.</p></div><div><span>03</span><h3>Support that listens</h3><p>Questions about an order? Our team is here to help.</p></div></div></section>
       </main>
 
-      <footer>
-        <a className="brand footer-brand" href="#"><span>AURELLE</span><small>NOIR</small></a>
-        <p>Paris · London · New York</p>
-        <p>© 2026 Aurelle Noir</p>
-      </footer>
+      <footer className="footer"><div className="footer-top"><a className="brand footer-brand" href="#"><span>AURELLE</span><small>NOIR</small></a><p>Beauty for the moments that are yours.</p><a href="mailto:hello@aurellenoir.com">Contact us</a></div><div className="footer-bottom"><span>© 2026 AURELLE NOIR</span><div><a href="#shipping">Shipping & returns</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div><span>Prices in CAD</span></div><p className="disclaimer">Product descriptions are for general information only. Always review ingredients and directions before use. Individual results vary.</p></footer>
 
-      {cartOpen && <button className="backdrop" onClick={() => setCartOpen(false)} aria-label="Close bag" />}
-      <aside className={`cart-drawer ${cartOpen ? 'open' : ''}`} aria-hidden={!cartOpen}>
-        <div className="drawer-header">
-          <h2>Shopping Bag <span>({cartCount})</span></h2>
-          <button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><Icon name="close" /></button>
-        </div>
-        <div className="cart-items">
-          {cart.length === 0 ? (
-            <p className="empty-bag">Your bag is currently empty.</p>
-          ) : cart.map((item) => (
-            <div className="cart-item" key={item.id}>
-              <img src={item.image} alt="" />
-              <div>
-                <p>{item.category}</p>
-                <h3>{item.name}</h3>
-                <div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Decrease ${item.name} quantity`}>−</button><span>Qty {item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Increase ${item.name} quantity`}>+</button></div>
-                <button onClick={() => removeFromCart(item.id)}>Remove</button>
-              </div>
-              <strong>{formatPrice(item.price * item.quantity)}</strong>
-            </div>
-          ))}
-        </div>
-        {cart.length > 0 && (
-          <div className="cart-footer">
-            <div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div>
-            <p className="checkout-note">Prices are in CAD. Taxes, if applicable, are not included in this subtotal.</p>
-            {checkoutStatus && <p className="checkout-note" role="status">{checkoutStatus}</p>}
-            <button className="checkout" onClick={beginCheckout} disabled={checkoutBusy}>{checkoutBusy ? 'Connecting…' : 'Continue with PayPal'}</button>
-          </div>
-        )}
+      {(cartOpen || menuOpen || selected) && <button className="backdrop" onClick={() => { setCartOpen(false); setMenuOpen(false); setSelected(null) }} aria-label="Close overlay"/>}
+      <aside className={'cart-drawer ' + (cartOpen ? 'open' : '')} aria-hidden={!cartOpen}>
+        <div className="drawer-header"><h2>Your bag <span>({count})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><Icon name="close"/></button></div>
+        <div className="cart-items">{cart.length === 0 ? <p className="empty-bag">Your bag is waiting for a little something.</p> : cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt=""/><div><p>{item.category}</p><h3>{item.name}</h3><div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label="Decrease quantity">−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(item.price * item.quantity)}</strong></div>)}</div>
+        {cart.length > 0 && <div className="cart-footer"><div><span>Subtotal</span><strong>{money(total)}</strong></div><p>Shipping and applicable taxes are calculated at checkout. Orders are charged in CAD.</p>{checkoutStatus && <p role="status">{checkoutStatus}</p>}<button className="checkout" onClick={checkout} disabled={checkoutBusy}>{checkoutBusy ? 'Connecting…' : 'Continue with PayPal'}</button><small>Secure checkout · PayPal</small></div>}
       </aside>
-
-      {menuOpen && <button className="backdrop" onClick={() => setMenuOpen(false)} aria-label="Close menu" />}
-      <aside className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
-        <div className="drawer-header">
-          <a className="brand" href="#"><span>AURELLE</span><small>NOIR</small></a>
-          <button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button>
-        </div>
-        <nav>
-          <a href="#new" onClick={() => setMenuOpen(false)}>New Arrivals</a>
-          <a href="#collection" onClick={() => setMenuOpen(false)}>Collections</a>
-          <a href="#maison" onClick={() => setMenuOpen(false)}>The Maison</a>
-        </nav>
-      </aside>
+      <aside className={'mobile-menu ' + (menuOpen ? 'open' : '')}><div className="drawer-header"><a className="brand" href="#"><span>AURELLE</span><small>NOIR</small></a><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close"/></button></div><nav><a href="#shop" onClick={() => setMenuOpen(false)}>Shop all</a><a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a><a href="#ritual" onClick={() => setMenuOpen(false)}>The ritual</a></nav></aside>
+      {selected && <div className="product-modal" role="dialog" aria-modal="true" aria-label={selected.name}><button className="modal-close icon-button" onClick={() => setSelected(null)} aria-label="Close product"><Icon name="close"/></button><img src={selected.image} alt={selected.name}/><div className="modal-copy"><p className="eyebrow dark">{selected.category} · {selected.size}</p><h2>{selected.name}</h2><strong>{money(selected.price)}</strong><p>{selected.description}</p><button className="checkout" onClick={() => addToCart(selected)}>Add to bag</button></div></div>}
     </div>
   )
 }
-
 export default App
