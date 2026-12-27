@@ -2,7 +2,7 @@
 
 ## Current integration approach
 
-AURELLE NOIR is a custom React + Vite storefront deployed on Cloudflare Pages. It is not a Shopify store. Use the official CJ API for this custom site; do not install the Shopify app or move the existing WellnessHub Cloudflare Pages project.
+AURELLE NOIR is a custom React + Vite storefront deployed on Cloudflare Pages. It is not a Shopify store. Use the official CJ API for this custom site; do not install the Shopify app or change the existing WellnessHub site.
 
 Official developer documentation:
 - API overview: https://developers.cjdropshipping.com/en/api/introduction.html
