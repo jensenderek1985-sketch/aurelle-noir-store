@@ -52,3 +52,13 @@ Set the public build variable `VITE_CHECKOUT_ENABLED=true` only when the server-
 6. Enable live checkout only after these checks pass.
 
 The storefront is a working front-end preview, not yet a fully operational dropshipping business. Do not accept live orders until the outstanding items above are complete.
+
+## CJdropshipping integration
+
+This is a custom React + Netlify storefront, not Shopify. The CJ connection uses the official CJ API. See [CJ_DROPSHIPPING_SETUP.md](./CJ_DROPSHIPPING_SETUP.md) for account setup, Canadian product checks and launch steps.
+
+The protected sourcing endpoint is `/.netlify/functions/cj-product-search`. Configure the server-side Netlify variables `CJ_API_KEY` and `STORE_ADMIN_TOKEN` before using it. It returns Canadian-warehouse, verified-inventory product candidates for review; it does not automatically publish products.
+
+Do not add CJ credentials to frontend code or Vite variables. Do not publish cosmetic products until formulation, ingredients, Canadian labelling, notification responsibilities, shipping and landed costs have been checked.
+
+PayPal order creation and capture both remain blocked until all three server-side launch gates are true: `STORE_CHECKOUT_ENABLED`, `STORE_SHIPPING_CONFIGURED`, and `STORE_TAX_CONFIGURED`.
