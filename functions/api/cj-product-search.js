@@ -36,6 +36,10 @@ export async function onRequestPost({ request, env }) {
     const keyword = typeof body.keyword === 'string' ? body.keyword.trim() : ''
     const page = Number(body.page || 1)
     const size = Number(body.size || 20)
+    const destinationCountry = typeof body.destinationCountry === 'string' ? body.destinationCountry.toUpperCase() : 'CA'
+    if (!['CA', 'US'].includes(destinationCountry)) {
+      return json(400, { error: 'Destination country must be CA or US.' })
+    }
     if (keyword.length < 2 || keyword.length > 60) {
       return json(400, { error: 'Enter a search keyword between 2 and 60 characters.' })
     }
@@ -46,7 +50,7 @@ export async function onRequestPost({ request, env }) {
     const accessToken = await getCJAccessToken(env)
     const query = new URLSearchParams({
       keyWord: keyword, page: String(page), size: String(size),
-      countryCode: 'CA', verifiedWarehouse: '1', startWarehouseInventory: '1',
+      countryCode: destinationCountry, verifiedWarehouse: '1', startWarehouseInventory: '1',
     })
     const response = await fetch(CJ_BASE_URL + '/product/listV2?' + query.toString(), {
       headers: { 'CJ-Access-Token': accessToken },
@@ -65,7 +69,7 @@ export async function onRequestPost({ request, env }) {
       category: product.threeCategoryName || '', source: 'CJdropshipping', reviewStatus: 'pending',
     }))
     return json(200, {
-      source: 'CJdropshipping', destinationCountry: 'CA', currency: 'USD',
+      source: 'CJdropshipping', destinationCountry, currency: 'USD',
       page, totalPages: payload.data?.totalPages || 0,
       totalRecords: payload.data?.totalRecords || 0, products,
       note: 'Search results are sourcing candidates only. Verify ingredients, Canadian labelling, product claims, shipping and final landed cost before publishing.',
