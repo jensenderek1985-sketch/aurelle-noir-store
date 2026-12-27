@@ -63,3 +63,10 @@ The protected sourcing endpoint is `/api/cj-product-search`. Configure the serve
 Do not add CJ credentials to frontend code or Vite variables. Do not publish cosmetic products until formulation, ingredients, Canadian labelling, notification responsibilities, shipping and landed costs have been checked.
 
 PayPal order creation and capture both remain blocked until all three server-side launch gates are true: `STORE_CHECKOUT_ENABLED`, `STORE_SHIPPING_CONFIGURED`, and `STORE_TAX_CONFIGURED`.
+
+
+## Canada + United States launch status
+
+The owner selected Canada and the United States as the initial shipping markets and confirmed that the business is not currently registered for sales tax. This does **not** establish that tax collection or registration is unnecessary. Review `CANADA_US_LAUNCH_PLAN.md` before configuring tax or opening checkout.
+
+Shipping, tax, supplier catalogue, returns, and order-fulfillment verification remain launch blockers. Keep all three server-side checkout gates false and PayPal in sandbox until these checks are complete. US checkout must not be advertised in USD while the current payment backend is CAD-only.
