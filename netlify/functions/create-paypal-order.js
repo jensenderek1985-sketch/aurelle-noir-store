@@ -64,7 +64,7 @@ export const handler = async (event) => {
       headers: {
         Authorization: 'Bearer ' + accessToken,
         'Content-Type': 'application/json',
-        'PayPal-Request-Id': crypto.randomUUID(),
+        'PayPal-Request-Id': Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
       },
       body: JSON.stringify({
         intent: 'CAPTURE',
