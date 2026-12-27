@@ -145,7 +145,7 @@ function App() {
         </a>
         <nav className="nav nav-right" aria-label="Utilities">
           <button className="text-button">Enquire</button>
-          <button className="icon-button" aria-label="Search"><Icon name="search" /></button>
+          <button className="icon-button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen}><Icon name="search" /></button>
           <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Shopping bag with ${cartCount} items`}>
             <Icon name="bag" />
             <span>{cartCount}</span>
