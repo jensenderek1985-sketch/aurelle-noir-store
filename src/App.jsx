@@ -51,6 +51,25 @@ function App() {
   const [cart, setCart] = useState([])
   const [cartOpen, setCartOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+
+  useEffect(() => {
+    try {
+      const savedCart = window.localStorage.getItem('aurelle-noir-cart')
+      if (savedCart) setCart(JSON.parse(savedCart))
+    } catch {
+      window.localStorage.removeItem('aurelle-noir-cart')
+    }
+  }, [])
+
+  useEffect(() => {
+    window.localStorage.setItem('aurelle-noir-cart', JSON.stringify(cart))
+  }, [cart])
+
+  const filteredProducts = products.filter((product) =>
+    `${product.name} ${product.category}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
+  )
 
   useEffect(() => {
     document.body.style.overflow = cartOpen || menuOpen ? 'hidden' : ''
@@ -67,6 +86,9 @@ function App() {
   }
 
   const removeFromCart = (id) => setCart((current) => current.filter((item) => item.id !== id))
+  const changeQuantity = (id, amount) => setCart((current) => current
+    .map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item)
+    .filter((item) => item.quantity > 0))
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
@@ -95,6 +117,11 @@ function App() {
         </nav>
       </header>
 
+      {searchOpen && <form className="search-panel" onSubmit={(event) => { event.preventDefault(); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }) }}>
+        <label htmlFor="product-search">Search the collection</label>
+        <input id="product-search" autoFocus value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search pieces or categories" />
+        <button type="button" className="icon-button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close" /></button>
+      </form>}
       <main>
         <section className="hero-section" id="new">
           <img
@@ -121,7 +148,7 @@ function App() {
           </div>
 
           <div className="product-grid">
-            {products.map((product, index) => (
+            {filteredProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
                 <div className="product-image-wrap">
                   <img src={product.image} alt={product.name} />
@@ -137,6 +164,7 @@ function App() {
                 </div>
               </article>
             ))}
+            {filteredProducts.length === 0 && <p className="no-results">No pieces match that search. Try another name or category.</p>}
           </div>
         </section>
 
@@ -174,7 +202,7 @@ function App() {
               <div>
                 <p>{item.category}</p>
                 <h3>{item.name}</h3>
-                <span>Qty {item.quantity}</span>
+                <div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Decrease ${item.name} quantity`}>−</button><span>Qty {item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Increase ${item.name} quantity`}>+</button></div>
                 <button onClick={() => removeFromCart(item.id)}>Remove</button>
               </div>
               <strong>${(item.price * item.quantity).toLocaleString()}</strong>
@@ -184,7 +212,8 @@ function App() {
         {cart.length > 0 && (
           <div className="cart-footer">
             <div><span>Subtotal</span><strong>${total.toLocaleString()}</strong></div>
-            <button className="checkout">Proceed to checkout</button>
+            <p className="checkout-note">Checkout is not connected yet. Your bag is saved on this device.</p>
+            <button className="checkout" disabled title="Payment processing has not been configured">Checkout unavailable</button>
           </div>
         )}
       </aside>
