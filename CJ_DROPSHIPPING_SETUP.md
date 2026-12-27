@@ -2,7 +2,7 @@
 
 ## Current integration approach
 
-AURELLE NOIR is a custom React + Vite storefront deployed on Netlify. It is not a Shopify store. Use the official CJ API for this custom site; do not install the Shopify app or move the existing WellnessHub Netlify site.
+AURELLE NOIR is a custom React + Vite storefront deployed on Cloudflare Pages. It is not a Shopify store. Use the official CJ API for this custom site; do not install the Shopify app or move the existing WellnessHub Cloudflare Pages project.
 
 Official developer documentation:
 - API overview: https://developers.cjdropshipping.com/en/api/introduction.html
@@ -12,9 +12,11 @@ Official developer documentation:
 - Product API: https://developers.cjdropshipping.com/en/api/api2/api/product.html
 - Logistics API: https://developers.cjdropshipping.com/en/api/api2/api/logistic.html
 
-## Netlify environment variables
+## Cloudflare Pages environment variables
 
-Add these in the AURELLE NOIR Netlify site's environment-variable settings. Never commit their values or place them in Vite variables.
+In the Cloudflare dashboard, open Workers & Pages → your AURELLE NOIR Pages project → Settings → Variables and Secrets. Add secrets for both Production and Preview as appropriate. Secrets are read by Functions through `context.env` and must never be added as `VITE_` variables.
+
+Add these in the AURELLE NOIR Cloudflare Pages project's environment-variable settings. Never commit their values or place them in Vite variables.
 
 - `CJ_API_KEY`: API key created in the CJ account under Apps → API → Add API → API Key.
 - `STORE_ADMIN_TOKEN`: a long, random private token used to protect the sourcing endpoint.
@@ -23,7 +25,7 @@ Add these in the AURELLE NOIR Netlify site's environment-variable settings. Neve
 
 ## CJ product candidate search
 
-A protected Netlify function is available at `/.netlify/functions/cj-product-search`.
+A protected Cloudflare Pages Function is available at `/api/cj-product-search`.
 
 POST JSON:
 ```json
@@ -60,7 +62,7 @@ Health Canada says manufacturers and importers must notify it within 10 days aft
 
 ## Launch sequence
 
-1. Add CJ API key and admin token to Netlify environment variables.
+1. Add CJ API key and admin token to Cloudflare Pages environment variables.
 2. Deploy and test the protected candidate-search function.
 3. Source a small initial range and order samples.
 4. Approve products and calculate landed cost and CAD retail prices.
