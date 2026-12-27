@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+const formatPrice = (amount) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 }).format(amount)
+
 const products = [
   {
     id: 1,
@@ -53,6 +55,8 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [checkoutStatus, setCheckoutStatus] = useState('')
+  const [checkoutBusy, setCheckoutBusy] = useState(false)
 
   useEffect(() => {
     try {
@@ -72,6 +76,22 @@ function App() {
   )
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const orderId = params.get('token')
+    if (params.get('paypal') === 'return' && orderId) {
+      setCheckoutStatus('Confirming your PayPal payment…')
+      fetch('/.netlify/functions/capture-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) })
+        .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Payment capture failed'); return data })
+        .then(() => { setCart([]); setCartOpen(false); setCheckoutStatus('Payment successful. Thank you for your order!') })
+        .catch((error) => setCheckoutStatus(error.message || 'We could not confirm the payment. Please contact support.'))
+        .finally(() => { window.history.replaceState({}, '', window.location.pathname) })
+    } else if (params.get('paypal') === 'cancel') {
+      setCheckoutStatus('Payment was cancelled. Your bag is still saved.')
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [])
+
+  useEffect(() => {
     document.body.style.overflow = cartOpen || menuOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [cartOpen, menuOpen])
@@ -89,6 +109,22 @@ function App() {
   const changeQuantity = (id, amount) => setCart((current) => current
     .map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item)
     .filter((item) => item.quantity > 0))
+  const beginCheckout = async () => {
+    if (!cart.length || checkoutBusy) return
+    setCheckoutBusy(true)
+    setCheckoutStatus('Connecting to PayPal…')
+    try {
+      const response = await fetch('/.netlify/functions/create-paypal-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(({ id, quantity }) => ({ id, quantity })) }) })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Could not start checkout')
+      if (!data.approvalUrl) throw new Error('PayPal did not return an approval link')
+      window.location.assign(data.approvalUrl)
+    } catch (error) {
+      setCheckoutStatus(error.message || 'Checkout is temporarily unavailable.')
+      setCheckoutBusy(false)
+    }
+  }
+
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
@@ -160,7 +196,7 @@ function App() {
                     <p>{product.category}</p>
                     <h3>{product.name}</h3>
                   </div>
-                  <span>${product.price.toLocaleString()}</span>
+                  <span>{formatPrice(product.price)}</span>
                 </div>
               </article>
             ))}
@@ -205,15 +241,16 @@ function App() {
                 <div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Decrease ${item.name} quantity`}>−</button><span>Qty {item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Increase ${item.name} quantity`}>+</button></div>
                 <button onClick={() => removeFromCart(item.id)}>Remove</button>
               </div>
-              <strong>${(item.price * item.quantity).toLocaleString()}</strong>
+              <strong>{formatPrice(item.price * item.quantity)}</strong>
             </div>
           ))}
         </div>
         {cart.length > 0 && (
           <div className="cart-footer">
-            <div><span>Subtotal</span><strong>${total.toLocaleString()}</strong></div>
-            <p className="checkout-note">Checkout is not connected yet. Your bag is saved on this device.</p>
-            <button className="checkout" disabled title="Payment processing has not been configured">Checkout unavailable</button>
+            <div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div>
+            <p className="checkout-note">Prices are in CAD. Taxes, if applicable, are not included in this subtotal.</p>
+            {checkoutStatus && <p className="checkout-note" role="status">{checkoutStatus}</p>}
+            <button className="checkout" onClick={beginCheckout} disabled={checkoutBusy}>{checkoutBusy ? 'Connecting…' : 'Continue with PayPal'}</button>
           </div>
         )}
       </aside>
