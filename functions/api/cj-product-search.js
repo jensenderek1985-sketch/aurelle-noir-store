@@ -25,7 +25,7 @@ async function getCJAccessToken(env) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const adminToken = env.STORE_ADMIN_TOKEN
+  const adminToken = env.STORE_ADMIN_TOKEN || env.ADMIN_SECRET
   const suppliedToken = request.headers.get('x-store-admin-token')
   if (!adminToken || !suppliedToken || suppliedToken !== adminToken) {
     return json(401, { error: 'Unauthorized' })
