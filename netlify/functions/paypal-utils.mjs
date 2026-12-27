@@ -1,22 +1,20 @@
 export const CURRENCY = 'CAD'
 
 export const CATALOG = {
-  1: { name: 'Noir Silk Gown', price: 890 },
-  2: { name: 'Sculpted Wool Coat', price: 1240 },
-  3: { name: 'Pearl Column Dress', price: 760 },
-  4: { name: 'Midnight Tailleur', price: 980 },
+  1: { name: 'Velvet Cleansing Balm', price: 34 },
+  2: { name: 'Midnight Renewal Serum', price: 58 },
+  3: { name: 'Cloud Veil Moisturizer', price: 46 },
+  4: { name: 'Satin Glow Body Oil', price: 39 },
+  5: { name: 'Noir Ritual Candle', price: 32 },
+  6: { name: 'Silk Sleep Set', price: 44 },
 }
 
 export function json(statusCode, body) {
-  return {
-    statusCode,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-    body: JSON.stringify(body),
-  }
+  return { statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) }
 }
 
 export function paypalBaseUrl() {
-  return process.env.PAYPAL_ENV === 'live'
+  return process.env.PAYPAL_ENVIRONMENT === 'live' || process.env.PAYPAL_ENV === 'live'
     ? 'https://api-m.paypal.com'
     : 'https://api-m.sandbox.paypal.com'
 }
