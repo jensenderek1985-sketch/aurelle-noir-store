@@ -158,6 +158,7 @@ function App() {
         <input id="product-search" autoFocus value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search pieces or categories" />
         <button type="button" className="icon-button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close" /></button>
       </form>}
+      {checkoutStatus && cart.length === 0 && <div className="checkout-alert" role="status">{checkoutStatus}</div>}
       <main>
         <section className="hero-section" id="new">
           <img
