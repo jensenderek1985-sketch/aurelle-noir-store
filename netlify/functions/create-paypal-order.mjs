@@ -3,6 +3,9 @@ import { CATALOG, CURRENCY, getPayPalAccessToken, json, paypalBaseUrl } from './
 export default async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' })
   try {
+    if (process.env.STORE_CHECKOUT_ENABLED !== 'true' || process.env.STORE_SHIPPING_CONFIGURED !== 'true' || process.env.STORE_TAX_CONFIGURED !== 'true') {
+      return json(503, { error: 'Checkout is paused until shipping, taxes and fulfillment are configured.' })
+    }
     const body = JSON.parse(event.body || '{}')
     if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 20) {
       return json(400, { error: 'Your shopping bag is empty or invalid.' })
@@ -15,7 +18,8 @@ export default async (event) => {
       return { name: product.name, unit_amount: { currency_code: CURRENCY, value: product.price.toFixed(2) }, quantity: String(qty), category: 'PHYSICAL_GOODS' }
     })
     const total = body.items.reduce((sum, item) => sum + CATALOG[Number(item.id)].price * Number(item.quantity), 0)
-    const siteUrl = process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://drop-shipping-store-d7ea00.netlify.app'
+    const siteUrl = process.env.URL || process.env.DEPLOY_PRIME_URL
+    if (!siteUrl) throw new Error('The Netlify site URL is not configured.')
     const accessToken = await getPayPalAccessToken()
     const response = await fetch(paypalBaseUrl() + '/v2/checkout/orders', {
       method: 'POST',
