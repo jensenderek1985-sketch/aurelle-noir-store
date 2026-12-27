@@ -1,29 +1,54 @@
-# React + Vite
+# AURELLE NOIR
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+AURELLE NOIR is a mobile-first beauty and self-care storefront built with React, Vite and Netlify Functions.
 
-Currently, two official plugins are available:
+## Current storefront
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Responsive luxury-inspired storefront
+- Search and category filters
+- Product detail quick view
+- Persistent shopping bag and quantity controls
+- CAD price display
+- PayPal order creation and capture functions (launch-gated)
+- Netlify deployment configuration
 
-## React Compiler
+## Preview catalogue
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The six products and CAD prices in `src/App.jsx` are demonstration content. They are not yet linked to a supplier, verified inventory, or fulfillment feed. Product photography is currently sourced from Unsplash for layout preview and must be replaced with supplier-approved product images before commercial launch.
 
-## Expanding the Oxlint configuration
+## Netlify setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The repository is configured to build with:
 
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Functions directory: `netlify/functions`
 
-## PayPal checkout setup
+Connect this repository to a **new, separate Netlify site**. Do not point the existing WellnessHub site at this repository.
 
-The Netlify Functions create and capture CAD PayPal orders. Before enabling checkout, add these environment variables in Netlify:
+## Checkout launch gates
+
+Checkout is intentionally disabled until the store's real operating details are confirmed. The Netlify Functions require all of the following environment variables to be set to `true` before creating PayPal orders:
+
+- `STORE_CHECKOUT_ENABLED`
+- `STORE_SHIPPING_CONFIGURED`
+- `STORE_TAX_CONFIGURED`
+
+Also configure:
 
 - `PAYPAL_CLIENT_ID`: PayPal REST app client ID.
-- `PAYPAL_CLIENT_SECRET`: PayPal REST app secret. Keep this server-side; never add it to frontend code.
-- `PAYPAL_ENVIRONMENT`: `sandbox` for testing or `live` after the business account and checkout are approved.
+- `PAYPAL_CLIENT_SECRET`: PayPal REST app secret. Keep this server-side.
+- `PAYPAL_ENVIRONMENT`: `sandbox` for testing or `live` only after successful sandbox testing and launch approval.
 
-Deploy the site after setting the variables. Test a complete sandbox order before switching to live. Product prices are validated on the server, not trusted from the browser.
+Set the public build variable `VITE_CHECKOUT_ENABLED=true` only when the server-side gates are also configured. Never put PayPal secrets in Vite variables or frontend code.
 
-Taxes, inventory, supplier connections, shipping rules, refunds, order emails, and fulfillment are not configured yet. Confirm applicable tax treatment and business details before accepting live orders.
+## Still required before taking real orders
+
+1. Select suppliers and confirm product costs, stock, shipping origin, delivery estimates and return handling.
+2. Replace demonstration product names, prices, descriptions and photos with supplier-approved product data.
+3. Configure shipping rates and applicable Canadian tax treatment.
+4. Publish accurate shipping, returns, privacy and terms policies plus a working customer-support contact.
+5. Test the full PayPal sandbox flow, order capture, refunds and fulfillment notifications.
+6. Enable live checkout only after these checks pass.
+
+The storefront is a working front-end preview, not yet a fully operational dropshipping business. Do not accept live orders until the outstanding items above are complete.
