@@ -142,7 +142,7 @@ function App() {
         <div className="section-heading"><div><p className="eyebrow dark">Private sourcing workspace</p><h2>CJdropshipping candidates</h2></div><button className="text-button" onClick={() => setSourcingOpen(false)}>Close</button></div>
         <p>Searches live CJ listings for Canada or the United States. Results are candidates only and are not added to the public shop.</p>
         <form onSubmit={searchCJ} style={{ display: 'grid', gap: 12, maxWidth: 620 }}>
-          <label>Cloudflare admin token<input type="password" autoComplete="off" value={adminToken} onChange={(e) => setAdminToken(e.target.value)} placeholder="Enter your STORE_ADMIN_TOKEN" /></label>
+          <label>Private store admin token (not your CJ API key)<input type="password" autoComplete="off" value={adminToken} onChange={(e) => setAdminToken(e.target.value)} placeholder="Enter the STORE_ADMIN_TOKEN from Cloudflare" /><small>Use the separate private token saved in Cloudflare as STORE_ADMIN_TOKEN. Your CJ API key belongs only in Cloudflare and must never be entered here.</small></label>
           <label>Product keyword<input value={cjKeyword} onChange={(e) => setCjKeyword(e.target.value)} minLength={2} maxLength={60} placeholder="e.g. vitamin C serum" /></label>
           <label>Ship to<select value={cjCountry} onChange={(e) => setCjCountry(e.target.value)}><option value="CA">Canada</option><option value="US">United States</option></select></label>
           <button className="checkout" type="submit" disabled={cjBusy || !adminToken.trim() || cjKeyword.trim().length < 2}>{cjBusy ? 'Searching…' : 'Search CJ inventory'}</button>
