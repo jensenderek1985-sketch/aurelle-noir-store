@@ -36,6 +36,13 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [checkoutStatus, setCheckoutStatus] = useState('')
   const [checkoutBusy, setCheckoutBusy] = useState(false)
+  const [sourcingOpen, setSourcingOpen] = useState(new URLSearchParams(window.location.search).get('sourcing') === '1')
+  const [adminToken, setAdminToken] = useState('')
+  const [cjKeyword, setCjKeyword] = useState('serum')
+  const [cjCountry, setCjCountry] = useState('CA')
+  const [cjResults, setCjResults] = useState([])
+  const [cjStatus, setCjStatus] = useState('')
+  const [cjBusy, setCjBusy] = useState(false)
   const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED === 'true'
 
   useEffect(() => {
@@ -78,6 +85,25 @@ function App() {
     setCartOpen(true)
   }
   const changeQuantity = (id, amount) => setCart((items) => items.map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item).filter((item) => item.quantity > 0))
+  const searchCJ = async (event) => {
+    event.preventDefault()
+    if (!adminToken.trim() || cjKeyword.trim().length < 2 || cjBusy) return
+    setCjBusy(true); setCjStatus('Searching verified CJ inventory…'); setCjResults([])
+    try {
+      const response = await fetch('/api/cj-product-search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-store-admin-token': adminToken },
+        body: JSON.stringify({ keyword: cjKeyword.trim(), destinationCountry: cjCountry, page: 1, size: 20 }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'CJ search failed')
+      setCjResults(data.products || [])
+      setCjStatus((data.products || []).length ? 'Found ' + data.products.length + ' candidates for ' + cjCountry + '. Review each before publishing.' : 'No matching products returned. Try another keyword.')
+    } catch (error) {
+      setCjStatus(error.message || 'Unable to search CJdropshipping.')
+    } finally { setCjBusy(false) }
+  }
+
   const checkout = async () => {
     if (!cart.length || checkoutBusy) return
     setCheckoutBusy(true); setCheckoutStatus('Connecting to PayPal…')
@@ -109,6 +135,23 @@ function App() {
         <button className="icon-button" type="button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close"/></button>
       </form>}
       {checkoutStatus && !cartOpen && <div className="checkout-alert" role="status">{checkoutStatus}</div>}
+      {sourcingOpen && <section className="collection" aria-label="Private CJ product sourcing" style={{ paddingTop: 28, paddingBottom: 28 }}>
+        <div className="section-heading"><div><p className="eyebrow dark">Private sourcing workspace</p><h2>CJdropshipping candidates</h2></div><button className="text-button" onClick={() => setSourcingOpen(false)}>Close</button></div>
+        <p>Searches live CJ listings for Canada or the United States. Results are candidates only and are not added to the public shop.</p>
+        <form onSubmit={searchCJ} style={{ display: 'grid', gap: 12, maxWidth: 620 }}>
+          <label>Cloudflare admin token<input type="password" autoComplete="off" value={adminToken} onChange={(e) => setAdminToken(e.target.value)} placeholder="Enter your STORE_ADMIN_TOKEN" /></label>
+          <label>Product keyword<input value={cjKeyword} onChange={(e) => setCjKeyword(e.target.value)} minLength={2} maxLength={60} placeholder="e.g. vitamin C serum" /></label>
+          <label>Ship to<select value={cjCountry} onChange={(e) => setCjCountry(e.target.value)}><option value="CA">Canada</option><option value="US">United States</option></select></label>
+          <button className="checkout" type="submit" disabled={cjBusy || !adminToken.trim() || cjKeyword.trim().length < 2}>{cjBusy ? 'Searching…' : 'Search CJ inventory'}</button>
+        </form>
+        {cjStatus && <p role="status" style={{ marginTop: 16 }}>{cjStatus}</p>}
+        {cjResults.length > 0 && <div className="product-grid" style={{ marginTop: 20 }}>{cjResults.map((item) => <article className="product-card" key={item.cjProductId || item.sku}>
+          {item.image && <img src={item.image} alt={item.name || 'CJ product'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover' }} />}
+          <div className="product-meta"><div><p>{item.category || 'CJ candidate'}</p><h3>{item.name || 'Unnamed product'}</h3><small>SKU: {item.sku || 'Not provided'}</small></div><strong>{item.discountedPriceUsd || item.priceUsd || 'Price unavailable'} USD</strong></div>
+          <small>Verified inventory reported: {item.verifiedInventory ?? 'Not provided'}</small>
+          <p><strong>Pending review.</strong> Confirm ingredients, labels, claims, shipping cost and landed price before publishing.</p>
+        </article>)}</div>}
+      </section>}
 
       <main>
         <section className="hero-section">
