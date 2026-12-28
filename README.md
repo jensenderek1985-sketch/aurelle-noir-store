@@ -1,6 +1,6 @@
 # AURELLE NOIR
 
-AURELLE NOIR is a mobile-first beauty and self-care storefront built with React, Vite and Cloudflare Pages Functions.
+AURELLE NOIR is a mobile-first beauty and self-care storefront built with React, Vite and a Cloudflare Worker serving static assets and API routes.
 
 ## Current storefront
 
@@ -16,20 +16,20 @@ AURELLE NOIR is a mobile-first beauty and self-care storefront built with React,
 
 The six products and CAD prices in `src/App.jsx` are demonstration content. They are not yet linked to a supplier, verified inventory, or fulfillment feed. Product photography is currently sourced from Unsplash for layout preview and must be replaced with supplier-approved product images before commercial launch.
 
-## Cloudflare Pages setup
+## Cloudflare Workers deployment
 
-The repository is configured for Cloudflare Pages Git integration:
+This repository is configured as a **Cloudflare Worker with static assets**, not as a Cloudflare Pages project. The authoritative configuration is `wrangler.jsonc` (`name: aurelle-noir-store`, entry point `worker.js`, static asset directory `dist`).
 
-- Framework preset: Vite
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Functions: `/functions` at the repository root (Cloudflare Pages Functions)
+- Build command: `npm ci && npm run build`
+- Deploy command: `npx wrangler deploy`
+- Expected public URL, when the Worker is deployed and the account's `workers.dev` subdomain is `1985`: `https://aurelle-noir-store.1985.workers.dev`
+- A GitHub Actions deployment workflow is at `.github/workflows/deploy.yml`. It requires repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` with permission to deploy Workers.
 
-Connect this repository to a **new, separate Cloudflare Pages project**. Do not change or repoint the existing WellnessHub site.
+Do not repoint or modify the existing WellnessHub site.
 
 ## Checkout launch gates
 
-Checkout is intentionally disabled until the store's real operating details are confirmed. The Cloudflare Pages Functions require all of the following environment variables to be set to `true` before creating PayPal orders:
+Checkout is intentionally disabled until the store's real operating details are confirmed. The Cloudflare Worker API handlers require all of the following environment variables to be set to `true` before creating PayPal orders:
 
 - `STORE_CHECKOUT_ENABLED`
 - `STORE_SHIPPING_CONFIGURED`
