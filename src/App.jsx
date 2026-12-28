@@ -127,7 +127,7 @@ function App() {
         <nav className="nav nav-left" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#story">Our philosophy</a><a href="#ritual">The ritual</a></nav>
         <a className="brand" href="#" aria-label="AURELLE NOIR home"><span>AURELLE</span><small>NOIR</small></a>
         <nav className="nav nav-right" aria-label="Shopping tools">
-          <button className="text-button" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>Explore</button>
+          <button className="text-button" onClick={() => { setSourcingOpen(true); setTimeout(() => document.getElementById('sourcing-workspace')?.scrollIntoView({ behavior: 'smooth' }), 0) }}>Source products</button><button className="text-button" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>Explore</button>
           <button className="icon-button" onClick={() => setSearchOpen((v) => !v)} aria-label="Toggle search"><Icon name="search"/></button>
           <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={'Shopping bag, ' + count + ' items'}><Icon name="bag"/><span>{count}</span></button>
         </nav>
