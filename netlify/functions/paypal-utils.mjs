@@ -1,12 +1,12 @@
 export const CURRENCY = 'CAD'
 
 export const CATALOG = {
-  1: { name: 'Velvet Cleansing Balm', price: 34 },
-  2: { name: 'Midnight Renewal Serum', price: 58 },
-  3: { name: 'Cloud Veil Moisturizer', price: 46 },
+  1: { name: 'Lumière Vitamin C Serum', price: 52 },
+  2: { name: 'Barrier Repair Peptide Cream', price: 48 },
+  3: { name: 'Cloudmilk Cleansing Oil', price: 36 },
   4: { name: 'Satin Glow Body Oil', price: 39 },
-  5: { name: 'Noir Ritual Candle', price: 32 },
-  6: { name: 'Silk Sleep Set', price: 44 },
+  5: { name: 'Rose Quartz Eye Cream', price: 42 },
+  6: { name: 'Silk Touch Sleep Mask', price: 29 },
 }
 
 export function json(statusCode, body) {
