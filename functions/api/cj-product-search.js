@@ -25,7 +25,7 @@ async function getCJAccessToken(env) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const adminToken = env.STORE_ADMIN_TOKEN || env.ADMIN_SECRET
+  const adminToken = env.STORE_ADMIN_TOKEN || env.ADMIN_API_TOKEN || env.ADMIN_SECRET
   const suppliedToken = request.headers.get('x-store-admin-token')
   if (!adminToken || !suppliedToken || suppliedToken !== adminToken) {
     return json(401, { error: 'Access denied. Enter the private STORE_ADMIN_TOKEN configured in Cloudflare. This is not your CJ_API_KEY. If the admin token is not configured, add it as a Cloudflare secret first.' })
