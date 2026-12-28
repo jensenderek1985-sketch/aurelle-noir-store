@@ -4,8 +4,8 @@ export const CATALOG = {
   1: { name: 'Lumière Vitamin C Serum', price: 52 },
   2: { name: 'Barrier Repair Peptide Cream', price: 48 },
   3: { name: 'Cloudmilk Cleansing Oil', price: 36 },
-  4: { name: 'Satin Glow Body Oil', price: 39 },
-  5: { name: 'Rose Quartz Eye Cream', price: 42 },
+  4: { name: 'Rose Quartz Eye Cream', price: 42 },
+  5: { name: 'Satin Glow Body Oil', price: 39 },
   6: { name: 'Silk Touch Sleep Mask', price: 29 },
 }
 
