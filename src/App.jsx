@@ -68,6 +68,9 @@ function App() {
     }
   }, [])
   useEffect(() => {
+    if (sourcingOpen) document.getElementById('sourcing-workspace')?.scrollIntoView({ behavior: 'smooth' })
+  }, [sourcingOpen])
+  useEffect(() => {
     document.body.style.overflow = cartOpen || menuOpen || !!selected ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [cartOpen, menuOpen, selected])
@@ -135,7 +138,7 @@ function App() {
         <button className="icon-button" type="button" onClick={() => { setSearchOpen(false); setSearchTerm('') }} aria-label="Close search"><Icon name="close"/></button>
       </form>}
       {checkoutStatus && !cartOpen && <div className="checkout-alert" role="status">{checkoutStatus}</div>}
-      {sourcingOpen && <section className="collection" aria-label="Private CJ product sourcing" style={{ paddingTop: 28, paddingBottom: 28 }}>
+      {sourcingOpen && <section id="sourcing-workspace" className="collection" aria-label="Private CJ product sourcing" style={{ paddingTop: 28, paddingBottom: 28 }}>
         <div className="section-heading"><div><p className="eyebrow dark">Private sourcing workspace</p><h2>CJdropshipping candidates</h2></div><button className="text-button" onClick={() => setSourcingOpen(false)}>Close</button></div>
         <p>Searches live CJ listings for Canada or the United States. Results are candidates only and are not added to the public shop.</p>
         <form onSubmit={searchCJ} style={{ display: 'grid', gap: 12, maxWidth: 620 }}>
@@ -191,7 +194,7 @@ function App() {
         <div className="cart-items">{cart.length === 0 ? <p className="empty-bag">Your bag is waiting for a little something.</p> : cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt=""/><div><p>{item.category}</p><h3>{item.name}</h3><div className="quantity-control"><button onClick={() => changeQuantity(item.id, -1)} aria-label="Decrease quantity">−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label="Increase quantity">+</button></div></div><strong>{money(item.price * item.quantity)}</strong></div>)}</div>
         {cart.length > 0 && <div className="cart-footer"><div><span>Subtotal</span><strong>{money(total)}</strong></div><p>Checkout is paused while supplier fulfillment, shipping rates, tax settings and store policies are finalized. No orders are being accepted yet.</p>{checkoutStatus && <p role="status">{checkoutStatus}</p>}<button className="checkout" onClick={checkout} disabled={!checkoutEnabled || checkoutBusy}>{checkoutBusy ? 'Connecting…' : checkoutEnabled ? 'Continue with PayPal' : 'Checkout opening soon'}</button><small>PayPal checkout will be enabled after launch checks.</small></div>}
       </aside>
-      <aside className={'mobile-menu ' + (menuOpen ? 'open' : '')}><div className="drawer-header"><a className="brand" href="#"><span>AURELLE</span><small>NOIR</small></a><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close"/></button></div><nav><a href="#shop" onClick={() => setMenuOpen(false)}>Shop all</a><a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a><a href="#ritual" onClick={() => setMenuOpen(false)}>The ritual</a></nav></aside>
+      <aside className={'mobile-menu ' + (menuOpen ? 'open' : '')}><div className="drawer-header"><a className="brand" href="#"><span>AURELLE</span><small>NOIR</small></a><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close"/></button></div><nav><a href="#shop" onClick={() => setMenuOpen(false)}>Shop all</a><a href="#story" onClick={() => setMenuOpen(false)}>Our philosophy</a><a href="#ritual" onClick={() => setMenuOpen(false)}>The ritual</a><a href="#sourcing-workspace" onClick={(e) => { e.preventDefault(); setSourcingOpen(true); setMenuOpen(false) }}>Private sourcing</a></nav></aside>
       {selected && <div className="product-modal" role="dialog" aria-modal="true" aria-label={selected.name}><button className="modal-close icon-button" onClick={() => setSelected(null)} aria-label="Close product"><Icon name="close"/></button><img src={selected.image} alt={selected.name}/><div className="modal-copy"><p className="eyebrow dark">{selected.category} · {selected.size}</p><h2>{selected.name}</h2><strong>{money(selected.price)}</strong><p>{selected.description}</p><button className="checkout" onClick={() => addToCart(selected)}>Add to bag</button></div></div>}
     </div>
   )
